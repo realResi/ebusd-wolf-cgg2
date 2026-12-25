@@ -1,9 +1,5 @@
 # type (r;w;u;1-9),class,name,comment,QQ,ZZ,PBSB,ID,field1,part (m;s),type / templates,divider / values,unit,comment,field2,part (m;s),type / templates,divider / values,unit,comment,field3,part (m;s),type / templates,divider / values,unit,comment,field4,part (m;s),type / templates,divider / values,unit,comment,field5,part (m;s),type / templates,divider / values,unit,comment,field6,part (m;s),type / templates,divider / values,unit,comment,field7,part (m;s),type / templates,divider / values,unit,comment,field8,part (m;s),type / templates,divider / values,unit,comment
-# Changelog:
-# 2026-04-03: betrd_bm2 -> betrd_bm umbenannt (circuit name)
-# 2026-04-12: eBUS-Dekodierung PBSB=0503/0800 dokumentiert
-# 2026-04-15: 30fe5022 BM-Broadcast dekodiert (A00/A09/A11/A12/A14/HG23)
-# 2026-04-15: HG80-89 Fehlerhistorie ergaenzt, CSV bereinigt
+# Changes: see CHANGELOG.md
 
 *w,Feuerung,,,,03,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r;w,betrd_bm,bm2,Betriebsdaten des Reglers (hier BM2) an den Feuerungsautomaten,,03,0507,,bm2_status,,UCH,0x00=aus;0x01=keine;0x55=Brauchwasser;0xAA=Heizen;0xCC=Emisionskontrolle;0xDD=TÜV;0xEE=Reglerstop;0x66=Brauchwasser_Reglerstop;0xBB=Brauchwasser_Heizen;0x44=Reglerstop_stufig,,Statuswärmeanforderung,aktion,,UCH,0x00=keine;0x01=Kesselpumpeaus;0x02=Kesselpumpean;0x03=Verbraucheraus;0x04=Verbraucheran,,variable Verbraucher,kesselsolltemp,,temp,,,Kesselsolltemperatur,solldruck,,press,,,Kesselsollwertdruck ,stellgrad,,percent1,,,Stellgradanforderung,brauchwassersolltemp,,temp1,,,Brauchwassersolltemperatur,brennstoff,,UCH,0x00=dc;0x01=Gas;0x02=Öl;0x03=dc,,Brennstoffwahl,,,,,,
@@ -46,27 +42,29 @@ r2,,temp_burner,Kesseltemperatur (30->08),,08,5022,CC0D00,,,UIN,10,°C,,,,,,,,,,
 # 3008502203cc6f01 Leistung in Prozent #
 ########################################
 
-r,,performance_burner,GeraeteLeistung (30->08),,08,5022,CC6F01,,,UCH,,%,,,,,,,,,,
+r5,,performance_burner,GeraeteLeistung (30->08),,08,5022,CC6F01,,,UCH,,%,,,,,,,,,,
 
 ##############################################
 # 3008502203cc5727 Drehzahl Pumpe in Prozent #
 ##############################################
 
-r,,performance_pump,Drehzahl Pumpe (30->08),,08,5022,CC5727,,,UCH,,%,,,,,,,,,,
+# TN10071: always 0 on this unit
+# r,,performance_pump,Drehzahl Pumpe (30->08),,08,5022,CC5727,,,UCH,,%,,,,,,,,,,
 
 #################################
 # 3008502203cc1a27 Anlagendruck #
 #################################
 
 #r,,pressure,Anlagendruck (30->08),,08,5022,CC1A27,,,UCH,100,bar,,,,,,,,,,
-r,,pressure,Anlagendruck (30->08),,08,5022,CC1A27,,,UIN,100,bar,,,,,,,,,,
+# TN10010: always 0x8000 (= no valid value) on this unit
+# r,,pressure,Anlagendruck (30->08),,08,5022,CC1A27,,,UIN,100,bar,,,,,,,,,,
 
 
 #############################################
 # 3008502203cc9a01 Software Version Brenner #
 ############################################
 
-r,,fw_version_burner,Brenner Software (30->08),,08,5022,CC9A01,,,UCH,100,,,,,,,,,,,
+r,,fw_version_burner,Brenner Software (30->08),,08,5022,CC9A01,,,UIN,,,,,,,,,,,,
 
 #####################################
 # 3008502203cc2602 Anzahl Zündungen #
@@ -78,7 +76,8 @@ r5,,no_of_firing,Anzahl Zündungen (30->08),,08,5022,CC2602,,,UIN,,,,,,,,,,,,
 # 3008502203cc4f27 Ionisation #
 ###############################
 
-r,,ionisation,Ionisation (30->08),,08,5022,CC4F27,,,UCH,,,,,,,,,,,,
+# TN10063: always 0 on this unit
+# r,,ionisation,Ionisation (30->08),,08,5022,CC4F27,,,UCH,,,,,,,,,,,,
 
 ####################################
 # 3008502203cc5e27 Anzahl Netz-Ein #
@@ -103,13 +102,15 @@ r5,,op_hrs_supply,Betriebsstunden am Netz (30->08),,08,5022,CC2802,,,UIN,,,,,,,,
 # 3008502203cc5427 Heizung Status?	   #
 ############################################
 
-r,,uflags4,Heizung Status? uflags4,,08,5022,CC5427,,,UIN,,,,,,,,,,,,
+# TN10068: always 0x8000 on this unit
+# r,,uflags4,Heizung Status? uflags4,,08,5022,CC5427,,,UIN,,,,,,,,,,,,
 
 ############################################
 # 3008502203cc5327 Heizung Status?	   #
 ############################################
 
-r,,uflags5,Heizung Status? uflags5,,08,5022,CC5327,,,UIN,,,,,,,,,,,,
+# TN10067: always 0x8000 on this unit
+# r,,uflags5,Heizung Status? uflags5,,08,5022,CC5327,,,UIN,,,,,,,,,,,,
 
 *r,feuerung,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg01,HG 01 - Hysterese Vorlauftemperatur,,08,5022,842200,hysterese_vorlauf,,UIN,10,,Hysterese Vorlauftemperatur (5-25),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -127,24 +128,26 @@ r,feuerung,hg09,HG 09 - Taktsperre,,08,5022,9d4301,taktsperre,,UIN,,min,Taktsper
 w,feuerung,hg09,HG 09 - Taktsperre,,03,5023,004301,taktsperre,,UIN,,min,Taktsperre des Brenners (1-30),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg10,HG 10 - eBus-Adresse,,08,5022,ad7801,ebus_addr,,UIN,,,eBus-Adresse,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg11,HG 11 - Warmwasserschnellstart,,08,5022,a56a01,ww_schnellstart,,UIN,10,°C,Warmwasserschnellstart (10-60 °C),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg12,HG 12 - Gasart,,08,5022,f96b01,gas_art,,UIN,,,Gasart,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg13,HG 13 - Parametrierbarer Eingang E1,,08,5022,7e5b0a,eingang_e1,,UCH,,,Parametrierbarer Eingang E1 (0-11 empirisch; Wolf-Anleitung: 1-10),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-w,feuerung,hg13,HG 13 - Parametrierbarer Eingang E1,,03,5023,005b0a,eingang_e1,,UCH,,,Parametrierbarer Eingang E1 (0-11 empirisch; Wolf-Anleitung: 1-10),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,
+r,feuerung,hg12,HG 12 - Gasart,,08,5022,f96b01,gas_art,,UIN,,,Gasart (1 = Erdgas; 0 = Fluessiggas),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+r,feuerung,hg13,HG 13 - Parametrierbarer Eingang E1,,08,5022,7e5b0a,eingang_e1,,UCH,,,Parametrierbarer Eingang E1 (1-10; 0/3/4/9/11 = ohne Funktion),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+w,feuerung,hg13,HG 13 - Parametrierbarer Eingang E1,,03,5023,005b0a,eingang_e1,,UCH,,,Parametrierbarer Eingang E1 (1-10; 0/3/4/9/11 = ohne Funktion),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg15,HG 15 - Speicherhysterese,,08,5022,794001,hysterese_speicher,,UIN,10,,Speicherhysterese (1-30),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 w,feuerung,hg15,HG 15 - Speicherhysterese,,03,5023,004001,hysterese_speicher,,UIN,10,,Speicherhysterese (1-30),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg16,HG 16 - Pumpenleistung HK minimal,,08,5022,b95501,pumpenleistung_hk_min,,UIN,,%,Pumpenleistung HK minimal (20-100),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 w,feuerung,hg16,HG 16 - Pumpenleistung HK minimal,,03,5023,005501,pumpenleistung_hk_min,,UIN,,%,Pumpenleistung HK minimal (20-100),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg17,HG 17 - Pumpenleistung HK maximal,,08,5022,5d5601,pumpenleistung_hk_max,,UIN,,%,Pumpenleistung HK maximal (20-100),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 w,feuerung,hg17,HG 17 - Pumpenleistung HK maximal,,03,5023,005601,pumpenleistung_hk_max,,UIN,,%,Pumpenleistung HK maximal (20-100),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg21,HG 21 - Kesselminimaltemperatur,,08,5022,201f00,kessel_min,,UIN,10,°C,Kesselminimaltemperatur (20-60 °C; >40°C Pflicht - Korrosionsschutz),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-w,feuerung,hg21,HG 21 - Kesselminimaltemperatur,,03,5023,001f00,kessel_min,,UIN,10,°C,Kesselminimaltemperatur (20-60 °C; >40°C Pflicht - Korrosionsschutz),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+r,feuerung,hg21,HG 21 - Kesselminimaltemperatur,,08,5022,201f00,kessel_min,,UIN,10,°C,Kesselminimaltemperatur (20-60 °C; laut Wolf-Anleitung über 40 °C einstellen),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+w,feuerung,hg21,HG 21 - Kesselminimaltemperatur,,03,5023,001f00,kessel_min,,UIN,10,°C,Kesselminimaltemperatur (20-60 °C; laut Wolf-Anleitung über 40 °C einstellen),suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg22,HG 22 - Kesselmaximaltemperatur,,08,5022,f42700,kessel_max,,UIN,10,°C,Kesselmaximaltemperatur,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 w,feuerung,hg22,HG 22 - Kesselmaximaltemperatur,,03,5023,002700,kessel_max,,UIN,10,°C,Kesselmaximaltemperatur,suffix,,HEX:4,=9d010000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg74,HG 74 - Geblaesedrehzahl,,08,5022,d5f601,gebl_drehzahl,,UCH,,U/sec,Geblaesedrehzahl,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg75,HG 75 - Warmwasserdurchsatz,,08,5022,316c01,ww_durchsatz,,UIN,,l/min,Warmwasserdurchsatz,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg9x,HG 9x - Netzbetriebsstunden,,08,5022,662802,betriebsstunden_netz,,UIN,,hours,Netzbetriebsstunden,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+# HG74: TN502 is always 0 on this unit. For the fan speed use tn914_luefter_hg
+# r,feuerung,hg74,HG 74 - Geblaesedrehzahl,,08,5022,d5f601,gebl_drehzahl,,UCH,,U/sec,Geblaesedrehzahl,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+# HG75 / TN364: always 0 on this unit. Unit in the Wolf templates: 0.1 l/min
+# r,feuerung,hg75,HG 75 - Warmwasserdurchsatz,,08,5022,316c01,ww_durchsatz,,UIN,,l/min,Warmwasserdurchsatz,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+r,feuerung,hg9x,HG 9x - Netzbetriebsstunden,,08,5022,662802,betriebsstunden_netz,,UIN,,hours,Netzbetriebsstunden (nur unteres Wort; siehe tn553),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,hg90,HG 90 - Brennerbetriebsstunden,,08,5022,de2a02,betriebsstunden_brenner,,UIN,,hours,Brennerbetriebsstunden,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r,feuerung,hg91,HG 91 - Brennerstarts,,08,5022,aa2602,brennerstarts,,UIN,,Starts,Brennerstarts,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+r,feuerung,hg91,HG 91 - Brennerstarts,,08,5022,aa2602,brennerstarts,,UIN,,Starts,Brennerstarts (nur unteres Wort; siehe tn551),,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,vorlauf_soll,Vorlauf Sollwert,,08,5022,b80200,vorlauf_soll,,UIN,10,°C,Vorlauf Solltemperatur,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,vorlauf_ist,Vorlauf Istwert,,08,5022,280d00,vorlauf_ist,,UIN,10,°C,Vorlauf Ist-Temperatur,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 # r,feuerung,ruecklauf_ist,Ruecklauf Ist-Temperatur,,08,5022,241600,ruecklauf_ist,,UIN,10,°C,Ruecklauf Ist-Temperatur,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -153,107 +156,50 @@ r,feuerung,warmwasser_ist,Warmwasser Ist-Temperatur,,08,5022,cc0e00,warmwasser_i
 # r,feuerung,aussentemperatur,Aussentemperatur,,08,5022,cc0c00,Aussentemperatur,,UIN,10,°C,Aussentemperatur,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 # r,betrd_bm,aussentemperatur_gem,"Aussentemperatur gemittelt",,35,5022,4bc327,"Aussentemperatur gemittelt",,UIN,10,°C,"Aussentemperatur gemittelt",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 r,feuerung,pwm_pumpe,PWM Pumpe,,08,5022,6d6d01,pwm_pumpe,,UIN,,Prozent,PWM Pumpe,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-r5,feuerung,hg80,HG 80 - Letzter Fehler,,08,5022,3a2902,fehler_roh,,HEX:2,,,Letzter Fehler (Rohdaten - Encoding unbekannt)
-r5,feuerung,hg81,HG 81 - Fehler 2,,08,5022,822b02,fehler_roh,,HEX:2,,,Fehlerhistorie 2 (Rohdaten)
-r5,feuerung,hg82,HG 82 - Fehler 3,,08,5022,4a2c02,fehler_roh,,HEX:2,,,Fehlerhistorie 3 (Rohdaten)
-r5,feuerung,hg83,HG 83 - Fehler 4,,08,5022,162d02,fehler_roh,,HEX:2,,,Fehlerhistorie 4 (Rohdaten)
-r5,feuerung,hg84,HG 84 - Fehler 5,,08,5022,f22e02,fehler_roh,,HEX:2,,,Fehlerhistorie 5 (Rohdaten)
-r5,feuerung,hg85,HG 85 - Fehler 6,,08,5022,ae2f02,fehler_roh,,HEX:2,,,Fehlerhistorie 6 (Rohdaten)
-r5,feuerung,hg86,HG 86 - Fehler 7,,08,5022,8e3002,fehler_roh,,HEX:2,,,Fehlerhistorie 7 (Rohdaten)
-r5,feuerung,hg87,HG 87 - Fehler 8,,08,5022,d23102,fehler_roh,,HEX:2,,,Fehlerhistorie 8 (Rohdaten)
-r5,feuerung,hg88,HG 88 - Fehler 9,,08,5022,363202,fehler_roh,,HEX:2,,,Fehlerhistorie 9 (Rohdaten)
-r5,feuerung,hg89,HG 89 - Aeltester Fehler,,08,5022,6a3302,fehler_roh,,HEX:2,,,Aeltester Fehler (Rohdaten)
 
 ###############################################################
-# PBSB=0503 f1->fe BC - vollständig dekodiert 12.04.2026
-# QQ=f1 -> ZZ=fe (Broadcast)
-# Payload (8 Bytes nach NN=08):
-#   D0=01    : fix, ID-Byte
-#   D1       : WW-Betriebsstatus UCH
-#              01=Standby, 05=Heizen aktiv
-#   D2=ff    : fix
-#   D3       : unklar (variiert 0x00-0xa0, moegl. Rücklauftemp)
-#   D4=ff    : fix
-#   D6       : WW Ist °C (UCH, direkt)
-#   D7       : Statusbyte (0x07=normal, 0x08=aktiv)
-# Passives Matching via ebusd nicht möglich (b-Typ greift nicht)
+# Counters: upper words (total = upper word * 65536 + lower word)
 ###############################################################
+r,feuerung,tn551_high_word,Brennerstarts oberes Wort TN551,,08,5022,f62702,high_word,,UIN,,,Brennerstarts = tn551 * 65536 + hg91
+r,feuerung,tn553_high_word,Netzbetriebsstunden oberes Wort TN553,,08,5022,3a2902,high_word,,UIN,,,Netzbetriebsstunden = tn553 * 65536 + hg9x
 
-# b,feuerung,funk_status_0503,Funk-Empfaenger BC 0503 (f1->fe),f1,fe,0503,01,...
+r5,feuerung,tn385_hg23,HG 23 - Warmwassermaximaltemperatur TN385,,08,5022,ad8101,,,SIN,10,°C,Warmwassermaximaltemperatur (60-80 °C; Schreiben siehe README)
+r5,feuerung,tn914_luefter_hg,Drehzahl Abgasventilator TN914,,08,5022,fb9203,,,UIN,,U/min,Drehzahl Abgasventilator
+r5,feuerung,tn374_hgstatus,HG Status TN374,,08,5022,617601,,,UIN,,,HG Status (Werte siehe README)
+r5,feuerung,tn370_bits_hg,Eingaenge Bitfeld TN370,,08,5022,4d7201,,,UIN,,,Bitfeld (Bits siehe README)
+r,feuerung,tn371_bits,Ausgaenge Bitfeld TN371,,08,5022,117301,,,UIN,,,Bitfeld (Bits siehe README)
 
 ###############################################################
-# PBSB=0503 03->fe BC - vollständig dekodiert 12.04.2026
-# QQ=03 -> ZZ=fe (Broadcast)
-# Payload (8 Bytes nach NN=08):
-#   D0=01    : fix, ID-Byte
-#   D1       : WW-Betriebsstatus UCH
-#              00=Standby, 07=Heizen aktiv, 0a=Ziel erreicht
-#   D2       : variiert (0x00/0x07/0x0a)
-#   D3       : unklar
-#   D4       : unklar (variiert, moegl. Vorlaufbezug)
-#   D5=80    : fix
-#   D6       : WW Ist °C (UCH, direkt) ✅
-#   D7=d8    : fix (Trailer)
-# Passives Matching via ebusd nicht möglich (b-Typ greift nicht)
+# Error history (TN555-TN574): 10 entries of 2 registers each
+# s0 = oldest entry ... s8 / hg_fehler_raw + hg_fehler_zeit = newest entry
+# raw : low byte = error number / high byte = sub-byte
+# zeit: value of TN552 (hg9x) when the entry was stored
+# See README for the age calculation
 ###############################################################
-
-# b,feuerung,kessel_status_0503,Kessel BC 0503 (03->fe),03,fe,0503,01,...
-
-###############################################################
-# PBSB=0800 MM/BC - vollständig dekodiert 12.04.2026
-# Drei Varianten auf dem Bus:
-#   QQ=10 -> ZZ=03 (MM): Regler an Feuerungsautomat
-#   QQ=f1 -> ZZ=fe (BC): Broadcast
-#   QQ=03 -> ZZ=f1 (MM): Feuerungsautomat an Regler
-# Payload (8 Bytes nach NN=08):
-#   D0-D1: UIN16 LE / 256 = Kesselsolltemperatur °C ✅
-#          z.B. 00 05 = 0x0500/256 = 5.0°C  (Standby)
-#               33 29 = 0x2933/256 = 41.2°C (Heizbetrieb)
-#   D2-D3: UIN16 LE / 256 = Aussentemperatur °C ✅
-#          z.B. 9a 07 = 0x079a/256 = 7.60°C
-#   D4:    0x00/0x80 = Konstantflag (variiert je Variante)
-#   D5:    Betriebsstatus-Bitfeld ✅
-#          0x00 = Heizbetrieb aktiv
-#          0x40 = Absenkbetrieb/Standby (Bit 6 gesetzt)
-#   D6:    0x00 = Konstant
-#   D7:    UCH = Aktiver Sollwert °C ✅
-#          Wechselt je Betriebsart:
-#          Heizbetrieb: Vorlauf-Solltemp (z.B. 3e=62°C)
-#          Absenkbetrieb: Absenktemperatur (z.B. 0a=10°C)
-#          WW-Betrieb: WW-Solltemperatur (z.B. 3c=60°C)
-# Hinweis: PBSB=0800 ist eBUS-Standard (betrd-Broadcast)
-#          Passives Matching via ebusd CSV nicht möglich
-#          (b-Typ greift nicht, gleiches Problem wie PBSB=0503)
-###############################################################
-
+r5,feuerung,hg_fehler_s0_raw,Historieneintrag Slot 0 (0 = aeltester): Nummer + Unterbyte,,08,5022,822b02,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN555)
+r5,feuerung,hg_fehler_s0_zeit,Historieneintrag Slot 0 (0 = aeltester): Zeitstempel,,08,5022,4a2c02,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN556)
+r5,feuerung,hg_fehler_s1_raw,Historieneintrag Slot 1 (0 = aeltester): Nummer + Unterbyte,,08,5022,162d02,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN557)
+r5,feuerung,hg_fehler_s1_zeit,Historieneintrag Slot 1 (0 = aeltester): Zeitstempel,,08,5022,f22e02,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN558)
+r5,feuerung,hg_fehler_s2_raw,Historieneintrag Slot 2 (0 = aeltester): Nummer + Unterbyte,,08,5022,ae2f02,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN559)
+r5,feuerung,hg_fehler_s2_zeit,Historieneintrag Slot 2 (0 = aeltester): Zeitstempel,,08,5022,8e3002,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN560)
+r5,feuerung,hg_fehler_s3_raw,Historieneintrag Slot 3 (0 = aeltester): Nummer + Unterbyte,,08,5022,d23102,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN561)
+r5,feuerung,hg_fehler_s3_zeit,Historieneintrag Slot 3 (0 = aeltester): Zeitstempel,,08,5022,363202,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN562)
+r5,feuerung,hg_fehler_s4_raw,Historieneintrag Slot 4 (0 = aeltester): Nummer + Unterbyte,,08,5022,6a3302,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN563)
+r5,feuerung,hg_fehler_s4_zeit,Historieneintrag Slot 4 (0 = aeltester): Zeitstempel,,08,5022,a23402,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN564)
+r5,feuerung,hg_fehler_s5_raw,Historieneintrag Slot 5 (0 = aeltester): Nummer + Unterbyte,,08,5022,fe3502,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN565)
+r5,feuerung,hg_fehler_s5_zeit,Historieneintrag Slot 5 (0 = aeltester): Zeitstempel,,08,5022,1a3602,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN566)
+r5,feuerung,hg_fehler_s6_raw,Historieneintrag Slot 6 (0 = aeltester): Nummer + Unterbyte,,08,5022,463702,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN567)
+r5,feuerung,hg_fehler_s6_zeit,Historieneintrag Slot 6 (0 = aeltester): Zeitstempel,,08,5022,d63802,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN568)
+r5,feuerung,hg_fehler_s7_raw,Historieneintrag Slot 7 (0 = aeltester): Nummer + Unterbyte,,08,5022,8a3902,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN569)
+r5,feuerung,hg_fehler_s7_zeit,Historieneintrag Slot 7 (0 = aeltester): Zeitstempel,,08,5022,6e3a02,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN570)
+r5,feuerung,hg_fehler_s8_raw,Historieneintrag Slot 8 (0 = aeltester): Nummer + Unterbyte,,08,5022,323b02,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN571)
+r5,feuerung,hg_fehler_s8_zeit,Historieneintrag Slot 8 (0 = aeltester): Zeitstempel,,08,5022,fa3c02,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN572)
+r5,feuerung,hg_fehler_raw,Neuester Historieneintrag: Nummer + Unterbyte,,08,5022,a63d02,fehler_roh,,UIN,,,Fehlernummer + Unterbyte (TN573)
+r5,feuerung,hg_fehler_zeit,Neuester Historieneintrag: Zeitstempel,,08,5022,423e02,fehler_zeit,,UIN,,,Zeitstempel in Netzbetriebsstunden (TN574)
 
 ###############################################################
-# QQ=07 MS PBSB=5022 - unbekannter Master, 30.03.2026
-# Burst-Polling an ZZ=08 (Kessel), 12 verschiedene IDs
-# Wahrscheinlich tado° Funk-Empfänger X (E1-Modus, HG13=1)
-# IDs nicht sequenziell, nicht dekodierbar ohne Wolf-Spezifikation
-# Response immer 2 Bytes
-# OFFEN - kein Handlungsbedarf
+# BM operating mode (TN274)
+# The write message has no value for 0 (Abgastest / chimney sweep) on purpose
 ###############################################################
-
-# QQ=30 MS PBSB=5022 - BM-Modul liest eigene Parameter
-# ID=658601 - unbekannte HG-ID, BM-interner Read
-# OFFEN - kein Handlungsbedarf
-###############################################################
-# 30fe5022 BC - BM-Broadcast PBSB=5022 - dekodiert 15.04.2026
-# QQ=30 (BM) broadcastet eigene Parameter (A- und HG-Werte)
-# Struktur: NN=09, ID(3 Bytes), Wert(2 Bytes SIN16LE/10), Trailer=5d010000
-# Parameter im BM gespeichert (ZZ=35), nicht im Kessel (ZZ=08)
-# ID-Schema: [CRC-Prefix ignoriert][TelegramNr LE 2 Bytes]
-# Quelle: ism7mqtt/DeviceTemplates+ParameterTemplates.xml
-# 
-# ID=248101/6c8101  TelegramNr=385  Wert=65.0°C   A14=HG23 WW-Maximaltemperatur       ✅
-# ID=440f01         TelegramNr=271  Wert=4         A00 Raumeinflussfaktor 4K/K         ✅
-# ID=28000a         TelegramNr=2560 Wert=-10.0°C   A09 Frostschutztemperatur           ✅
-# ID=08be02         TelegramNr=702  Wert=-20.0°C   A12 Absenkstopp                     ✅
-# ID=acbd02         TelegramNr=701  Wert=0/Aus     A11 Raumtemp Winter/Sommer-Umschalt ✅
-# ID=241401         TelegramNr=276  Wert=2         BM-Parameter, Bedeutung offen       ⚠️
-# ID=642300         TelegramNr=35   Wert=1         BM-Parameter, Bedeutung offen       ⚠️
-# Hinweis: Alle IDs per hex-s 31 35 5022 03 lesbar (ZZ=35=BM-Slave)
-###############################################################
-###############################################################
+r5,feuerung,tn274_mode_betriebsart,Betriebsart BM TN274,,35,5022,091201,betriebsart,,UIN,0=Abgastest;1=Standby;2=Zeitautomatik;3=Staendiger_Betrieb;4=Absenkbetrieb;5=Sommerbetrieb,,Betriebsart BM
+w,feuerung,tn274_betriebsart_w,Betriebsart BM TN274 setzen,,35,5023,001201,betriebsart,,UIN,1=Standby;2=Zeitautomatik;3=Staendiger_Betrieb;4=Absenkbetrieb;5=Sommerbetrieb,,Betriebsart BM
