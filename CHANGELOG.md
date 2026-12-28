@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28
+
+README only, the configuration files are unchanged.
+
+- Boiler data (0503): meaning of `status` and `zustand` added
+- Bus layout: QQ=f1 is the BM
+- Home Assistant: how to add sensors that do not pass the name filter
+- Register IDs: corrected, not all other Wolf devices evaluate the check byte
+
 ## 2026-12-25
 
 ### Changes that affect existing setups

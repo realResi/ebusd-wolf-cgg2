@@ -29,10 +29,10 @@ The second byte of the identification tells the two module generations apart: 0x
 QQ=03 / ZZ=08  — burner control (Feuerungsautomat) of the CGG-2
 QQ=30 / ZZ=35  — BM control module (also answers at 0c, 15, 75 and f6 with identical data)
 QQ=0f          — Wolf radio receiver (0700 broadcast with outdoor temperature); its slave address 14 does not answer
-QQ=f1          — sends the 0503 and 0800 broadcasts
+QQ=f1          — another sender address of the BM; sends the 0503 and 0800 broadcasts
 ```
 
-This is not a complete list; further addresses are visible on the bus.
+QQ=f1 identifies itself like the BM (manufacturer 0x50, SW 0204), and f6 is the slave address that belongs to it. This is not a complete list; further addresses are visible on the bus.
 
 A tado° (or any other room thermostat) in relay mode is not an eBUS device: it is a potential-free contact on input E1 of the boiler (HG13 = 1).
 
@@ -120,7 +120,7 @@ burner starts  = tn551_high_word * 65536 + hg91
 mains-on hours = tn553_high_word * 65536 + hg9x
 ```
 
-The upper word is not polled: it changes only once per 65536 counts. Read it with `read -f`.
+The upper word is not polled by default: it changes only once per 65536 counts. Read it with `read -f`.
 
 **Boiler status (`tn374_hgstatus`)** — values observed on this unit: 0 standby, 2 burner on for heating, 3 heat demand, 5 lockout time with heat demand, 6 overrun after heating, 15 DHW cylinder charging, 17 overrun after DHW charging.
 
@@ -267,7 +267,7 @@ echo "hex -s 30 fe502309248101$(printf '%02x%02x' $((V % 256)) $((V / 256)))5d01
 
 ## Register IDs
 
-A register ID consists of three bytes: `[check byte] [TelegramNr, low byte first]`. The check byte is a CRC8 (polynomial 0x5C, initial value 0) over the TelegramNr. The CGG-2 and the BM do not evaluate it for reading or writing (`00` works as well); other Wolf devices do. Most IDs in `15.csv` therefore carry the correct byte. Some older entries start with `cc` instead; this also allows ebusd to load the same register twice.
+A register ID consists of three bytes: `[check byte] [TelegramNr, low byte first]`. The check byte is a CRC8 (polynomial 0x5C, initial value 0) over the TelegramNr. The CGG-2 and the BM do not evaluate it for reading or writing (`00` works as well). Other Wolf devices differ: a COB-15 does not answer if the byte is wrong ([dktzde](https://github.com/dktzde/ebusd-configuration-wolf#evidence)), an FGB-K-28 answered a read of hg74 with a wrong byte (DragoSavov in [Discussion #779](https://github.com/john30/ebusd/discussions/779)). Most IDs in `15.csv` therefore carry the correct byte. Some older entries start with `cc` instead; this also allows ebusd to load the same register twice.
 
 A register that returns `0x8000` has no valid value. That can mean "not present" or "no sensor fitted"; the answer does not tell which. Without a replacement value it shows up as 32768 or 3276.8.
 
@@ -280,6 +280,14 @@ With the options from [Installation](#installation), sensors appear in Home Assi
 When updating from an older version of this repository: `hg80`–`hg89` are gone (they read the wrong registers) and are replaced by `hg_fehler_*`. The entities of `performance_pump`, `hg74` and `hg75` stay in Home Assistant until you delete their retained discovery topics (`homeassistant/sensor/ebusd_betrd_bm_performance_pump_0/config`, `…/ebusd_feuerung_hg74_gebl_drehzahl/config`, `…/ebusd_feuerung_hg75_ww_durchsatz/config`). All changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Not created automatically, because their names do not pass the filter: `no_of_firing`, `op_hrs_heating`, `op_hrs_supply`, `pwm_pumpe`, `fw_version_burner`, `tn371_bits`, the two `_high_word` registers, `tn274_betriebsart_w` and all broadcast messages. HG parameters appear as read-only sensors; write them as shown above.
+
+To get one of the missing registers as a sensor, extend the filter with an additional ebusd option, for example for the pump speed and the outputs:
+
+```
+--mqttvar=filter-name+=|pwm_pumpe|tn371
+```
+
+In a shell, put the option in quotes because of the `|`; in the Home Assistant app, enter it without quotes. ebusd then polls these registers as well.
 
 Broadcast messages are still published on MQTT. The outdoor temperature, for example, needs a manual sensor. Radio receiver and BM share the same topic, and the BM sends no temperature. For those messages the template returns nothing, and Home Assistant keeps the last value:
 
@@ -307,7 +315,23 @@ The burner control and QQ=f1 broadcast boiler data continuously. `kessel_0503` (
 | `kessel` | Boiler temperature °C |
 | `boiler` | DHW cylinder temperature °C |
 | `aussen` | Outdoor temperature °C (only from QQ=f1) |
-| `status`, `zustand` | Burner and demand state, raw values |
+| `status` | From QQ=03: state number of the burner control, or a fault code if the alarm bit is set, see below. From QQ=f1: current demand, bit 0 = heating, bit 2 = DHW |
+| `zustand` | From QQ=03: signal bits, see below. From QQ=f1: raw value |
+
+**`status` from QQ=03** — values observed on this unit: 0 burner off (idle or waiting), 2, 3, 5 and 6 short start phase, 7 burner running (heating and DHW), 10 usually right after the burner stops. According to the eBUS specification, the byte holds a manufacturer-specific fault code instead when bit 7 of `zustand` is set; this has not occurred on this unit so far.
+
+**`zustand` from QQ=03** — bits counted from 0; names from the eBUS specification (Application Layer, V1.6.1, service 05h 03h):
+
+| Bit | Signal | On this unit |
+|---|---|---|
+| 0 | air pressure monitor | set from shortly before ignition until shortly after the burner stops |
+| 1 | gas pressure monitor | never set |
+| 2 | water flow sensor | never set |
+| 3 | flame | matches |
+| 4 | valve 1 | matches, always set together with bit 5 |
+| 5 | valve 2 | matches, always set together with bit 4 |
+| 6 | circulation pump (Umwälzpumpe) | set during heating and DHW demand and for up to about 1.5 minutes afterwards |
+| 7 | alarm | not set in about 1,200 telegrams without a boiler fault |
 
 ### DHW one-time heating (1xWW)
 
